@@ -35,7 +35,7 @@ main{max-width:760px;margin:auto;padding:0 18px}section{margin-top:30px}.s{color
 .tile.wide{grid-column:1/-1;min-height:0}
 .drops{display:flex;gap:4px;flex-wrap:wrap}.drops i{width:13px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--card2)}.drops i.y{background:var(--water)}
 .mini{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.mini i{display:block;height:100%;background:var(--c)}
-.tile .sub{display:flex;gap:6px;margin-top:auto}.tile .sub button{background:var(--card2);border-radius:14px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600}
+.tile .sub{display:flex;gap:6px;margin-top:auto}.tile .sub button:disabled{opacity:.4}.tile .sub button{background:var(--card2);border-radius:14px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600}
 </style>
 <header id="hero"><div><p id="date"></p><h1 id="title">Hoy</h1><div id="arc"></div><div class="now" id="now"></div></div></header>
 <p id="msg" role="status"></p>
@@ -154,7 +154,7 @@ function hero(){const k=today(),n=nowM();
   $('now').innerHTML=s?`<div><p>${mins(s.time)<=n?'Ahora toca':'Lo siguiente, a las '+s.time}</p><b>${esc(s.title)}</b></div>${btn('tick','Hecho',s.id,'')}`:`<div><p>${steps(k).length?'Por hoy ya está':'Tu rutina está vacía'}</p><b>${steps(k).length?'Descansa':'Añade tu primer paso'}</b></div>`;return s?.id}
 function tiles(k){const d=dayOf(k),c=cfg(),w=d.water||0,b=book(),sl=d.sleep,r=rate(k),st=steps(k),m0=k.slice(0,8),ns=Object.keys(S.days).filter(x=>x.startsWith(m0)&&S.days[x].nospend).length;
  return `<div class="tiles">
- <button class="tile" style="--c:var(--water)" data-a="water"><i class="dot"></i><small>Agua</small><span class="big">${w}<span> de ${c.water} vasos</span></span><span class="drops">${Array.from({length:c.water},(_,i)=>`<i class="${i<w?'y':''}"></i>`).join('')}</span></button>
+ <div class="tile" style="--c:var(--water)"><i class="dot"></i><small>Agua</small><span class="big">${w}<span> de ${c.water} vasos</span></span><span class="drops">${Array.from({length:c.water},(_,i)=>`<i class="${i<w?'y':''}"></i>`).join('')}</span><span class="sub"><button data-a="waterm" aria-label="Quitar un vaso" ${w?'':'disabled'}>−</button><button data-a="water" style="flex:1">+ 1 vaso</button></span></div>
  <button class="tile" style="--c:var(--sleep)" data-a="sleep"><i class="dot"></i><small>Sueño de anoche</small><span class="big">${sl!=null?num(sl)+'<span> h</span>':'—'}</span><span class="mini"><i style="width:${sl?Math.min(100,sl/c.sleep*100):0}%"></i></span></button>
  <button class="tile" style="--c:var(--book)" data-a="book"><i class="dot"></i><small>Leyendo</small>${b?`<b>${esc(b.title)}</b><span class="mini"><i style="width:${b.total?Math.min(100,b.page/b.total*100):0}%"></i></span><small>Página ${b.page||0}${b.total?' de '+b.total:''}</small>`:'<b>Añade un libro</b>'}</button>
  <button class="tile" style="--c:var(--money)" data-a="money"><i class="dot"></i><small>Dinero</small><b>${d.nospend?'Hoy sin caprichos':'¿Hoy sin caprichos?'}</b><small>${ns} ${ns===1?'día':'días'} este mes</small></button>
@@ -244,6 +244,7 @@ const A={go:id=>{view=id;off=0;draw();scrollTo(0,0)},tab:id=>{tab=id;draw()},tic
  gtask:r=>{const[id,i]=r.split('|'),g=S.items[id];put('items',nid(),{kind:'task',title:g.steps[i].t,area:g.area||'',date:null,done:null});toast('Añadido a tus tareas')},
  meal:d=>{const m=S.items['meal-'+d]||{};sheet(cap(DL[d-1]),[['lunch','Comida','text',m.lunch||''],['dinner','Cena','text',m.dinner||'']],o=>put('items','meal-'+d,{kind:'meal',lunch:o('lunch'),dinner:o('dinner')}))},
  pick:()=>{const k=today(),l=open().filter(t=>t.focus!==k).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')).slice(0,12);sheet('Una cosa importante de hoy',[['title','Escribe una nueva','text',''],...(l.length?[['id','O elige de tus tareas','one','',l.map(t=>[t.id,t.title])]]:[])],o=>{const t=o('title'),id=o('id');if(t)put('items',nid(),{kind:'task',title:t,area:'',date:k,focus:k,done:null});else if(id)item(id,{focus:k,date:k});else return need('','title')},null,'Elegir')},
+ waterm:()=>{const k=today(),w=dayOf(k).water||0;if(w)setDay(k,{water:w-1})},
  water:()=>{const k=today(),w=dayOf(k).water||0,g=cfg().water;setDay(k,{water:w+1});if(w+1===g)toast('¡Objetivo de agua cumplido!',()=>setDay(k,{water:w}));else toast(`${w+1} de ${g} vasos`,()=>setDay(k,{water:w}))},
  sleep:()=>{const k=today(),v=dayOf(k).sleep;sheet('¿Cuánto dormiste anoche?',[['h','Horas','number',v??''],['q','O elige','one','',[['6','6 h'],['6.5','6,5 h'],['7','7 h'],['7.5','7,5 h'],['8','8 h'],['9','9 h']]]],o=>{const h=+(o('q')||o('h').replace(',','.'));if(!(h>0&&h<=16)){toast('Pon un número de horas');return false}setDay(k,{sleep:Math.round(h*2)/2})},v!=null&&(()=>{const d={...dayOf(k)};delete d.sleep;put('days',k,d)}))},
  book:()=>{const b=book();if(!b)return editBook();editBook(b.id)},newbook:()=>editBook(),editbook:editBook,
