@@ -1,0 +1,1 @@
+{"name":"panel-vida","version":"1.0.0","private":true,"description":"Mi panel de vida","dependencies":{"@capacitor/android":"^8.7.1","@capacitor/app":"^8.1.2","@capacitor/app-launcher":"^8.0.1","@capacitor/cli":"^8.7.1","@capacitor/core":"^8.7.1","@capacitor/local-notifications":"^8.3.2","@fontsource/figtree":"^5.3.1","@fontsource/instrument-serif":"^5.3.1"}}
